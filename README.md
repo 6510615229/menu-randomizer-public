@@ -3,14 +3,18 @@ If you all can't decide what to eat,
  try this!
 It will help you figure out what you should eat!!
 
-![Alt Text](images/image.png)
+![Alt Text](image/image.png)
 ---
 
 ## Features
 - A random food system that will make your life easier
+
   • Identify foods you are allergic to, dislike, or don't have.
+
   • Specify the country of the food you want to eat.
+
   • Identify the ingredient you want to include in the meal.
+  
   • RANDOM it!! 
 
 ---
@@ -47,9 +51,10 @@ Our sYsTEm will random your meal but u can serch for more information
 
 *NOTE*
 - keywords that you can use to fill in the box is in :
-   • contries_list.txt [contries_list List](./contries_list.txt)
 
-   • ingredients_list.txt [Ingredients List](./ingredients_list.txt)
+   • [contries_list List](./contries_list.txt)
+
+   • [Ingredients List](./ingredients_list.txt)
 
 - It is not necessary to fill in all boxes and you dont have to fill in anything if you dont want.
 
