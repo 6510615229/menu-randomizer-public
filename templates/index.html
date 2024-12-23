@@ -3,49 +3,73 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>It just random food system why ur face look like that?</title>
+  <title>Random Food Selector</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <div class="container">
     <h1><div class="logo"><img src="{{ url_for('static', filename='logo.png') }}" alt="Logo"></div>
-      Random food for all hopeless "anything" man</h1>
+      Random Food Selector</h1>
     <form method="POST" action="/">
-      <div class="input-group">
-        <label>ส่วนผสมที่แพ้ ไม่มี หรือไม่ต้องการ (เว้นว่างถ้าไม่มี):</label><br>
-        <input type="text" name="allergy" placeholder="ใส่ชื่อวัตถุดิบ">
+      <div class="section">
+        <h2>1. Single Menu with Filters</h2>
+        <label for="allergy">Ingredient to Avoid:</label>
+        <input type="text" name="allergy" placeholder="e.g., Nuts" id="allergy">
+
+        <label for="cuisine">Cuisine:</label>
+        <input type="text" name="cuisine" placeholder="e.g., Italian" id="cuisine">
+
+        <label for="main_ingredient">Main Ingredient:</label>
+        <input type="text" name="main_ingredient" placeholder="e.g., Chicken" id="main_ingredient">
+
+        <button type="submit" name="action" value="single_menu">Get Menu</button>
       </div>
-      <div class="input-group">
-        <label>อาหารของประเทศที่ต้องการ:</label><br>
-        <input type="text" name="cuisine" placeholder="ใส่ชื่อประเทศ (เช่น Italian)">
+      <hr>
+      <div class="section">
+        <h2>2. Menus by Country</h2>
+        <label for="country">Enter Country Name:</label>
+        <input type="text" name="country" placeholder="e.g., Italian" id="country">
+        <button type="submit" name="action" value="menus_by_country">Search</button>
       </div>
-      <div class="input-group">
-        <label>ส่วนผสมหลัก:</label><br>
-        <input type="text" name="main_ingredient" placeholder="ใส่วัตถุดิบหลัก">
+      <hr>
+      <div class="section">
+        <h2>3. Recipe by Menu Name</h2>
+        <label for="menu_name">Enter Menu Name:</label>
+        <input type="text" name="menu_name" placeholder="e.g., Pizza" id="menu_name">
+        <button type="submit" name="action" value="recipe_by_name">Get Recipe</button>
       </div>
-      <button type="submit">ค้นหา</button>
     </form>
 
-    {% if error %}
-      <p class="error">{{ error }}</p>
-    {% endif %}
-  
-    {% if meal %}
+    {% if single_menu %}
       <div class="result">
-        <h3>ชื่ออาหาร: {{ meal['strMeal'] }}</h3>
-        {% if meal.get('strMealThumb') %}
-        <div class="food"><img src="{{ meal['strMealThumb'] }}" alt="รูปภาพของอาหาร {{ meal['strMeal'] }}" class="meal-image"></div>
-        {% endif %}
-        <p><strong>วัตถุดิบ:</strong></p>
+        <h3>Menu</h3>
+        <p><strong>Name:</strong> {{ single_menu.name }}</p>
+        <img src="{{ single_menu.picture }}" alt="Image of {{ single_menu.name }}" class="menu-image">
+      </div>
+    {% endif %}
+
+    {% if country_menus %}
+      <div class="result">
+        <h3>Menus from {{ request.form.get('country') }}</h3>
         <ul>
-          {% for ingredient, measure in ingredients %}
+          {% for menu in country_menus %}
+            <li>{{ menu.strMeal }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    {% if recipe %}
+      <div class="result">
+        <h3>Recipe for {{ recipe.name }}</h3>
+        <p><strong>Instructions:</strong> {{ recipe.instructions }}</p>
+        <ul>
+          {% for ingredient, measure in recipe.ingredients %}
             <li>{{ ingredient }} - {{ measure }}</li>
           {% endfor %}
         </ul>
-        <p><strong>ขั้นตอนการทำ:</strong></p>
-        <p>{{ meal['strInstructions'] }}</p>
-        {% if meal.get('strYoutube') %}
-        <p><a href="{{ meal['strYoutube'] }}" target="_blank">ดูวิธีทำอาหารบน YouTube</a></p>
+        {% if recipe.youtube %}
+          <p><a href="{{ recipe.youtube }}" target="_blank">Watch on YouTube</a></p>
         {% endif %}
       </div>
     {% endif %}

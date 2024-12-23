@@ -1,94 +1,98 @@
 from flask import Flask, request, render_template
-from asgiref.wsgi import WsgiToAsgi
 import requests
 import random
 import string
 
 app = Flask(__name__)
 
-# Function to fetch meals from TheMealDB API
-def fetch_meals():
-    while True:  # ลูปสุ่มไปเรื่อยๆ จนกว่าจะเจอข้อมูล
+# Function 1: Fetch a single random menu with filtering criteria
+def fetch_single_menu(allergy=None, cuisine=None, main_ingredient=None):
+    while True:
         try:
-            random_letter = random.choice(string.ascii_lowercase)  # สุ่มตัวอักษร a-z
+            random_letter = random.choice(string.ascii_lowercase)
             url = f"https://www.themealdb.com/api/json/v1/1/search.php?f={random_letter}"
-            response = requests.get(url, timeout=5)  # เพิ่ม timeout
-            response.raise_for_status()  # Raise exception if HTTP status is not 200
-            
+            response = requests.get(url, timeout=5)
+            response.raise_for_status()
             data = response.json()
             meals = data.get("meals", [])
 
-            if meals:  # ถ้าเจอเมนูอาหาร
-                print(f"Fetched {len(meals)} meals for letter '{random_letter}'")
-                return meals  # ส่งข้อมูลเมนูกลับไปใช้
+            if meals:
+                for meal in meals:
+                    ingredients = [
+                        meal.get(f"strIngredient{i}", "").lower()
+                        for i in range(1, 21)
+                        if meal.get(f"strIngredient{i}")
+                    ]
+
+                    if (
+                        (not allergy or allergy not in ingredients) and
+                        (not cuisine or cuisine.lower() in meal.get("strArea", "").lower()) and
+                        (not main_ingredient or main_ingredient in ingredients)
+                    ):
+                        return {
+                            "name": meal["strMeal"],
+                            "picture": meal["strMealThumb"]
+                        }
 
         except requests.RequestException as e:
             print(f"Error fetching meals: {e}, retrying...")
 
-# Function to filter meals based on user input
-def filter_meals(allergy, cuisine, main_ingredient):
-    while True:  # ลูปสุ่มและกรองจนกว่าจะเจอเมนูอาหารที่ตรง
-        meals = fetch_meals()
-        filtered_meals = []
-        
-        # คำนวณจำนวนส่วนผสมสูงสุดในทุกเมนู
-        max_ingredients = max(
-            sum(1 for i in range(1, 21) if meal.get(f"strIngredient{i}", "")) for meal in meals
-        )
+# Function 2: Fetch Menus by Country
+def fetch_menus_by_country(country):
+    url = f"https://www.themealdb.com/api/json/v1/1/filter.php?a={country}"
+    try:
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        data = response.json()
+        return data.get("meals", [])
+    except requests.RequestException as e:
+        print(f"Error fetching meals by country: {e}")
+        return []
 
-        for meal in meals:
-            # Extract ingredients ตามจำนวนที่คำนวณได้
-            ingredients = [
-                meal.get(f"strIngredient{i}", "").lower()
-                for i in range(1, max_ingredients + 1)
-                if meal.get(f"strIngredient{i}", "")
-            ]
-
-            # Check conditions
-            if (
-                (not allergy or allergy not in ingredients) and
-                (not cuisine or cuisine.lower() in meal.get("strArea", "").lower()) and
-                (not main_ingredient or main_ingredient in ingredients)
-            ):
-                filtered_meals.append(meal)
-
-        if filtered_meals:  # ถ้าเจอเมนูที่ตรง
-            return filtered_meals
+# Function 3: Fetch Recipe by Menu Name
+def fetch_recipe_by_name(menu_name):
+    url = f"https://www.themealdb.com/api/json/v1/1/search.php?s={menu_name}"
+    try:
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        data = response.json()
+        meals = data.get("meals", [])
+        if meals:
+            meal = meals[0]
+            recipe = {
+                "name": meal["strMeal"],
+                "instructions": meal["strInstructions"],
+                "youtube": meal.get("strYoutube"),
+                "ingredients": [
+                    (meal.get(f"strIngredient{i}"), meal.get(f"strMeasure{i}"))
+                    for i in range(1, 21)
+                    if meal.get(f"strIngredient{i}")
+                ]
+            }
+            return recipe
+    except requests.RequestException as e:
+        print(f"Error fetching recipe: {e}")
+        return {}
 
 @app.route("/", methods=["GET", "POST"])
 def home():
-    try:
-        if request.method == "POST":
-            # Get user inputs
+    if request.method == "POST":
+        action = request.form.get("action")
+        if action == "single_menu":
             allergy = request.form.get("allergy", "").lower()
             cuisine = request.form.get("cuisine", "").lower()
             main_ingredient = request.form.get("main_ingredient", "").lower()
-
-            # Filter meals until a valid meal is found
-            filtered_meals = filter_meals(allergy, cuisine, main_ingredient)
-
-            # Randomly select a meal from the filtered list
-            meal = random.choice(filtered_meals)
-            ingredients = [
-                (meal.get(f"strIngredient{i}", ""), meal.get(f"strMeasure{i}", ""))
-                for i in range(1, 21)
-                if meal.get(f"strIngredient{i}", "")
-            ]
-            return render_template("index.html", meal=meal, ingredients=ingredients)
-
-        # For GET requests, fetch and display a random meal
-        meals = fetch_meals()
-        meal = random.choice(meals)
-        ingredients = [
-            (meal.get(f"strIngredient{i}", ""), meal.get(f"strMeasure{i}", ""))
-            for i in range(1, 21)
-            if meal.get(f"strIngredient{i}", "")
-        ]
-        return render_template("index.html", meal=meal, ingredients=ingredients)
-
-    except Exception as e:
-        print(f"Unhandled error: {e}")
-        return render_template("index.html", error="An unexpected error occurred. Please try again later.")
+            menu = fetch_single_menu(allergy, cuisine, main_ingredient)
+            return render_template("index.html", single_menu=menu)
+        elif action == "menus_by_country":
+            country = request.form.get("country")
+            menus = fetch_menus_by_country(country)
+            return render_template("index.html", country_menus=menus)
+        elif action == "recipe_by_name":
+            menu_name = request.form.get("menu_name")
+            recipe = fetch_recipe_by_name(menu_name)
+            return render_template("index.html", recipe=recipe)
+    return render_template("index.html")
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8000, debug=True)
