@@ -107,5 +107,29 @@ def country_menu(
     except Exception as e:
         console.print(f"[bold red]An error occurred: {e}[/]")
 
+@app.command(name="recipe")
+def recipe(
+    menu_name: list[str] = typer.Argument(..., help="Enter the name of the menu to fetch its recipe.")
+):
+
+    menu_name = " ".join(menu_name)
+    console.print(f"\nFetching recipe for [bold cyan]{menu_name}[/]...", style="bold cyan")
+    try:
+        recipe = fetch_recipe_by_name(menu_name)
+        if recipe:
+            table = Table(title=f"Recipe for {recipe['name']}", style="bold green", border_style="cyan")
+            table.add_column("Property", style="cyan", justify="left")
+            table.add_column("Details", style="white", justify="left")
+            table.add_row("Instructions", recipe['instructions'])
+            ingredients = "\n".join([f"{measure} {ingredient}" for ingredient, measure in recipe["ingredients"]])
+            table.add_row("Ingredients", ingredients)
+            if recipe.get("youtube"):
+                table.add_row("YouTube", recipe['youtube'])
+            console.print(table)
+        else:
+            console.print(f"[bold red]No recipe found for '{menu_name}'.[/]")
+    except Exception as e:
+        console.print(f"[bold red]An error occurred while fetching the recipe: {e}[/]")
+
 if __name__ == "__main__":
     app()
