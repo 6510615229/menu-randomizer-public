@@ -45,7 +45,7 @@ how to install for Docker?
    docker compose down
    ```
 ---
-### ======COMANDLINE======
+### ======COMMANDLINE======
 ## Installation for Commandline
 how to install Commandline?
 1. Clone project:
