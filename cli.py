@@ -83,5 +83,29 @@ def r_menu(
     except Exception as e:
         console.print(f"[bold red]An error occurred: {e}[/]")
 
+@app.command(name="c_menu")
+def country_menu(
+    country: str = typer.Argument(..., help="Enter a country name to fetch menus.")
+):
+
+    console.print(f"\nFetching menus for [bold cyan]{country.capitalize()}[/]...", style="bold cyan")
+    try:
+        country = country.strip().lower()
+        if not country.replace(" ", "").isalpha():
+            console.print("[bold red]❌ Invalid country name. Please enter valid text.[/]")
+            return
+
+        menus = fetch_menus_by_country(country)
+        if menus:
+            table = Table(title=f"Menus for {country.capitalize()}", style="bold green", border_style="cyan")
+            table.add_column("Menu", style="white")
+            for menu in menus:
+                table.add_row(menu['strMeal'])
+            console.print(table)
+        else:
+            console.print("[bold red]No menus found for the given country.[/]")
+    except Exception as e:
+        console.print(f"[bold red]An error occurred: {e}[/]")
+
 if __name__ == "__main__":
     app()
