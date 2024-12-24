@@ -20,7 +20,7 @@ console = Console()
 def list_categories(
     list_type: str = typer.Argument(None, help="Choose 'c_list' for countries or 'i_list' for ingredients.")
 ):
-
+    """List available categories (countries or ingredients)."""
     if list_type is None:
         # แสดงตัวเลือกหลัก
         table = Table(title="Available Lists", style="bold cyan", border_style="cyan")
@@ -61,13 +61,14 @@ def list_categories(
     else:
         console.print("[bold red]Invalid list type. Please choose 'c_list' or 'i_list'.[/]")
 
+
 @app.command(name="r_menu")
 def r_menu(
     allergy: str = typer.Argument("", help="Enter an allergy (leave blank if none)"),
     country: str = typer.Argument("", help="Enter a country (leave blank if none)"),
     main_ingredient: str = typer.Argument("", help="Enter a main ingredient (leave blank if none)")
 ):
-
+    """Get a random menu. Type 'app r_menu --help' for more available options"""
     console.print("\nFetching menu...", style="bold cyan")
     try:
         menu = fetch_single_menu(allergy=allergy, cuisine=country, main_ingredient=main_ingredient)
@@ -83,11 +84,13 @@ def r_menu(
     except Exception as e:
         console.print(f"[bold red]An error occurred: {e}[/]")
 
+
+
 @app.command(name="c_menu")
 def country_menu(
     country: str = typer.Argument(..., help="Enter a country name to fetch menus.")
 ):
-
+    """Fetch menus for a given country."""
     console.print(f"\nFetching menus for [bold cyan]{country.capitalize()}[/]...", style="bold cyan")
     try:
         country = country.strip().lower()
@@ -107,11 +110,12 @@ def country_menu(
     except Exception as e:
         console.print(f"[bold red]An error occurred: {e}[/]")
 
+
 @app.command(name="recipe")
 def recipe(
     menu_name: list[str] = typer.Argument(..., help="Enter the name of the menu to fetch its recipe.")
 ):
-
+    """Get recipe and video link by menu name."""  
     menu_name = " ".join(menu_name)
     console.print(f"\nFetching recipe for [bold cyan]{menu_name}[/]...", style="bold cyan")
     try:
@@ -130,6 +134,7 @@ def recipe(
             console.print(f"[bold red]No recipe found for '{menu_name}'.[/]")
     except Exception as e:
         console.print(f"[bold red]An error occurred while fetching the recipe: {e}[/]")
+
 
 if __name__ == "__main__":
     app()
