@@ -61,5 +61,27 @@ def list_categories(
     else:
         console.print("[bold red]Invalid list type. Please choose 'c_list' or 'i_list'.[/]")
 
+@app.command(name="r_menu")
+def r_menu(
+    allergy: str = typer.Argument("", help="Enter an allergy (leave blank if none)"),
+    country: str = typer.Argument("", help="Enter a country (leave blank if none)"),
+    main_ingredient: str = typer.Argument("", help="Enter a main ingredient (leave blank if none)")
+):
+
+    console.print("\nFetching menu...", style="bold cyan")
+    try:
+        menu = fetch_single_menu(allergy=allergy, cuisine=country, main_ingredient=main_ingredient)
+        if menu:
+            table = Table(title="Menu Details", style="bold green", border_style="cyan")
+            table.add_column("Property", style="cyan", justify="left")
+            table.add_column("Value", style="white", justify="left")
+            table.add_row("Menu Found", menu['name'])
+            table.add_row("Image Link", menu['picture'])
+            console.print(table)
+        else:
+            console.print("[bold red]No suitable menu found based on the provided filters.[/]")
+    except Exception as e:
+        console.print(f"[bold red]An error occurred: {e}[/]")
+
 if __name__ == "__main__":
     app()
