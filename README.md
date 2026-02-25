@@ -1,7 +1,7 @@
-# Menu randomnizer
+# Menu randomizer
 
 If you all can't decide what to eat,
- try this!
+ Try this!
 It will help you figure out what you should eat !!
 
 ## Features
@@ -18,26 +18,26 @@ It will help you figure out what you should eat !!
 ---
 ### ----------DOCKER----------
 ## Installation for Docker
-how to install for Docker?
+How to install for Docker?
 1. Clone project:
    ```bash
     git clone https://github.com/cn330/g01-67_08.git
     cd g01-67_08
    ```
-2. setup virtual environment
+2. Setup virtual environment
     ```bash
     python -m venv venv
     . ./venv/Scripts/activate
     pip install -r requirements.txt
    ```
-3. run docker
+3. Run Docker
    ```bash
    docker compose build
    docker compose up -d
    ```
-4. Open new terminal that is not git bash. 
+4. Open a new terminal that is not git bash. 
    ```bash
-   docker exec -it meal-app /bin/sh #Now you can use application through docker
+   docker exec -it meal-app /bin/sh #Now you can use the application through docker
    app --help #for each command detail
    ```
 5. To compose down 
@@ -47,20 +47,20 @@ how to install for Docker?
 ---
 ### ======COMMANDLINE======
 ## Installation for Commandline
-how to install Commandline?
+How to install Commandline?
 1. Clone project:
    ```bash
     git clone https://github.com/cn330/g01-67_08.git
     cd g01-67_08
    ```
-2. setup virtual environment
+2. Setup virtual environment
     ```bash
     python -m venv venv
     . ./venv/Scripts/activate
     pip install -r requirements.txt
     pip install -e .
    ```
-3. run commandline
+3. Run commandline
    ```bash
    app --help #for each command detail
    ```
